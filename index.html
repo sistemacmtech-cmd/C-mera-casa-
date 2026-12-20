@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#0b0d10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CSee Pendrive Virtual 2TB | Carla Miter Tech</title>
+  <title>CSee Drive 2TB • QR Code | Carla Miter Tech</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <style>
     :root {
@@ -19,16 +20,15 @@
       --accent: #38bdf8;
       --accent-2: #f472b6;
       --ok: #22c55e;
-      --warn: #f59e0b;
       --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
 
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 13, 16, 0.92); backdrop-filter: blur(10px);
+      background: rgba(11, 13, 16, 0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     }
@@ -38,26 +38,21 @@
       background: radial-gradient(circle, #3b1d14 22%, #134e4a 25%, #2dd4bf 55%, #5eead4 100%);
       border: 2px solid #2dd4bf; flex-shrink: 0;
     }
-    .brand h1 { font-size: 1rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
     .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
-
     .badge-pwa {
       background: var(--card-2); border: 1px solid var(--border);
       color: var(--accent); font-size: 0.72rem; padding: 5px 10px; border-radius: 999px; font-weight: 600;
     }
 
     .container { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .card-title {
-      font-size: 0.9rem; font-weight: 700; margin-bottom: 12px;
+      font-size: 0.92rem; font-weight: 700; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; color: #fff;
     }
 
-    /* Barra de Capacidade Terabytes */
+    /* Capacidade TB */
     .storage-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
     .storage-big { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
     .storage-sub { font-size: 0.78rem; color: var(--muted); }
@@ -70,55 +65,50 @@
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       transition: width 0.3s ease;
     }
-    .storage-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }
-    .stat-box {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; text-align: center;
-    }
-    .stat-box strong { display: block; font-size: 0.95rem; color: #fff; }
+    .storage-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-box strong { display: block; font-size: 0.95rem; }
     .stat-box small { font-size: 0.7rem; color: var(--muted); }
 
-    /* Formulário e Botões */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
+    /* Botões e Inputs */
     label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%; background: #0b0d10; border: 1px solid var(--border);
       color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.82rem;
       font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 0.1s ease, opacity 0.2s;
     }
-    button:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); color: #04131c; }
     .btn-pink { background: var(--accent-2); color: #1f0613; }
+    .btn-ok { background: var(--ok); color: #041b0c; }
     .btn-dark { background: var(--card-2); color: #fff; border: 1px solid var(--border); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
 
-    /* Preview da Câmera */
-    .cam-stage {
-      background: #050709; border: 1px dashed var(--border); border-radius: 12px;
-      min-height: 210px; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; overflow: hidden; position: relative; margin-top: 12px;
+    /* Cartão da Câmera Vinculada via QR */
+    .cam-card-bound {
+      background: linear-gradient(135deg, #131c26, #1a1523);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px; padding: 14px; margin-top: 12px;
     }
-    .cam-stage img, .cam-stage video { width: 100%; max-height: 340px; object-fit: contain; display: none; }
-    .cam-placeholder { text-align: center; padding: 24px; color: var(--muted); font-size: 0.82rem; }
-    .rec-dot {
-      position: absolute; top: 10px; right: 10px; background: rgba(239,68,68,0.9);
-      color: #fff; font-size: 0.7rem; font-weight: 700; padding: 4px 10px;
-      border-radius: 999px; display: none; animation: blink 1s infinite;
+    .status-pill {
+      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: rgba(34, 197, 94, 0.18); color: #4ade80; margin-bottom: 6px;
     }
-    @keyframes blink { 50% { opacity: 0.4; } }
+    .serial-code {
+      font-family: monospace; font-size: 0.82rem; color: #5eead4;
+      background: #090b0e; padding: 8px 10px; border-radius: 8px; margin-top: 8px; word-break: break-all;
+    }
 
-    /* Lista de Arquivos no Pendrive */
+    #qrVideoBox {
+      display: none; margin-top: 12px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--accent); background: #000; position: relative;
+    }
+    #qrVideo { width: 100%; max-height: 280px; object-fit: cover; display: block; }
+
+    /* Lista de Arquivos */
     .file-list { display: grid; gap: 10px; }
     .file-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
@@ -127,19 +117,10 @@
     .file-info { min-width: 0; flex: 1; }
     .file-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
-    .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .file-actions { display: flex; gap: 6px; }
     .btn-sm { padding: 7px 10px; font-size: 0.75rem; border-radius: 8px; }
 
-    .path-box {
-      background: #090b0e; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-family: monospace; font-size: 0.74rem; color: #5eead4;
-      word-break: break-all; margin-top: 8px;
-    }
-
-    footer {
-      text-align: center; font-size: 0.74rem; color: var(--muted);
-      padding: 16px; border-top: 1px solid var(--border); margin-top: 12px;
-    }
+    footer { text-align: center; font-size: 0.74rem; color: var(--muted); padding: 16px; }
   </style>
 </head>
 <body>
@@ -148,19 +129,19 @@
     <div class="brand">
       <div class="logo-cam"></div>
       <div>
-        <h1>CSee Drive 2TB • PWA</h1>
-        <span>App iCSee V7.9.9_G • Cofre Offline</span>
+        <h1>CSee Drive 2TB • QR Sync</h1>
+        <span>Câmera Porta de Entrada • Carla Miter Tech</span>
       </div>
     </div>
-    <span class="badge-pwa" id="installStatus">PWA Offline</span>
+    <span class="badge-pwa">PWA Offline</span>
   </header>
 
   <main class="container">
 
-    <!-- Painel de Armazenamento Virtual TB -->
+    <!-- Unidade Virtual TB -->
     <section class="card">
       <div class="card-title">
-        <span>💾 Unidade Virtual USB / OTG (Terabytes)</span>
+        <span>💾 Unidade Virtual USB / OTG</span>
         <select id="driveCapacity" style="width:auto; padding:5px 8px; font-size:0.75rem;">
           <option value="1">1 TB (1.024 GB)</option>
           <option value="2" selected>2 TB (2.048 GB)</option>
@@ -170,7 +151,7 @@
 
       <div class="storage-header">
         <div class="storage-big" id="usedLabel">0.00 MB</div>
-        <div class="storage-sub" id="freeLabel">Livre: 2.00 TB (100%)</div>
+        <div class="storage-sub" id="freeLabel">Livre: 2.00 TB</div>
       </div>
 
       <div class="progress-wrap">
@@ -178,85 +159,65 @@
       </div>
 
       <div class="storage-stats">
-        <div class="stat-box">
-          <strong id="totalFiles">0</strong>
-          <small>Arquivos Salvos</small>
-        </div>
-        <div class="stat-box">
-          <strong id="totalVideos">0</strong>
-          <small>Vídeos (MP4/AVI)</small>
-        </div>
-        <div class="stat-box">
-          <strong id="totalPhotos">0</strong>
-          <small>Snapshots (JPG)</small>
-        </div>
+        <div class="stat-box"><strong id="totalFiles">0</strong><small>Arquivos</small></div>
+        <div class="stat-box"><strong id="totalVideos">0</strong><small>Vídeos</small></div>
+        <div class="stat-box"><strong id="totalPhotos">0</strong><small>Fotos</small></div>
       </div>
     </section>
 
-    <!-- Conexão com a Câmera Wi-Fi iCSee -->
+    <!-- Pareamento via QR Code do iCSee -->
     <section class="card">
       <div class="card-title">
-        <span>📡 Câmera Wi-Fi Residencial (iCSee / XMeye)</span>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <label>IP Local da Câmera na Rede Wi-Fi</label>
-          <input type="text" id="camIp" placeholder="Ex: 192.168.1.108" />
-        </div>
-        <div>
-          <label>Usuário e Senha da Câmera</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="camUser" value="admin" placeholder="admin" />
-            <input type="password" id="camPass" placeholder="senha" />
-          </div>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn-primary" onclick="captureHttpSnapshot()">📸 Capturar Foto do IP</button>
-        <button class="btn-pink" onclick="startScreenOrCamRec()">⏺️ Gravar Vídeo ao Vivo</button>
-        <button class="btn-dark" id="stopRecBtn" onclick="stopRecording()" style="display:none;">⏹️ Parar e Salvar no Pendrive</button>
-      </div>
-
-      <div class="cam-stage">
-        <span class="rec-dot" id="recIndicator">● GRAVANDO NO PENDRIVE</span>
-        <img id="liveSnapshot" alt="Snapshot Câmera" />
-        <video id="liveVideo" autoplay muted playsinline></video>
-        <div class="cam-placeholder" id="camPlaceholder">
-          Configure o IP local da câmera iCSee ou clique em <strong>Gravar Vídeo ao Vivo</strong> (captura a tela do app iCSee em tempo real e salva direto no cofre).
-        </div>
-      </div>
-
-      <div class="path-box">
-        📂 Caminhos originais detectados no seu app iCSee:<br>
-        • Fotos: /storage/emulated/0/Android/data/com.xm.csee/files/CSee/snapshot/<br>
-        • Vídeos: /storage/emulated/0/Android/data/com.xm.csee/files/CSee/videorecord/
-      </div>
-    </section>
-
-    <!-- Importação e Sincronização com Pendrive Físico / OTG -->
-    <section class="card">
-      <div class="card-title">
-        <span>🔌 Importar do Celular ou Gravar em Pendrive OTG Físico</span>
+        <span>📱 Parear Câmera via QR Code (iCSee)</span>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); line-height:1.45;">
-        Selecione os vídeos e fotos salvos pelo iCSee para arquivar neste PWA offline ou exporte tudo direto para um pendrive USB conectado ao celular/computador.
+        Selecione a <strong>foto/print do QR Code</strong> da tela <em>"Sobre o disp."</em> do iCSee ou aponte a câmera do celular para vincular seu equipamento ao pendrive virtual.
       </p>
 
       <div class="btn-row">
-        <input type="file" id="filePicker" multiple accept="image/*,video/*" style="display:none;" onchange="importFiles(event)" />
-        <button class="btn-primary" onclick="document.getElementById('filePicker').click()">📥 Importar Vídeos/Fotos do iCSee</button>
-        <button class="btn-dark" onclick="exportAllToPhysicalUsb()">💾 Exportar Tudo para Pendrive Físico</button>
-        <button class="btn-danger" onclick="clearVault()">🗑️ Formatar Unidade</button>
+        <input type="file" id="qrImageInput" accept="image/*" style="display:none;" onchange="decodeQrFromImage(event)" />
+        <button class="btn-primary" onclick="document.getElementById('qrImageInput').click()">🖼️ Ler QR Code da Foto/Print</button>
+        <button class="btn-pink" onclick="startQrScanner()">📷 Escanear QR com a Câmera</button>
+        <button class="btn-dark" id="stopScanBtn" onclick="stopQrScanner()" style="display:none;">⏹️ Fechar Câmera</button>
+      </div>
+
+      <div id="qrVideoBox">
+        <video id="qrVideo" playsinline></video>
+      </div>
+      <canvas id="qrCanvas" style="display:none;"></canvas>
+
+      <!-- Resultado da Câmera Vinculada -->
+      <div class="cam-card-bound" id="boundCamBox">
+        <span class="status-pill" id="camStatusPill">● CÂMERA PRÉ-CONFIGURADA</span>
+        <div style="font-weight:700; font-size:0.92rem;" id="camModelTitle">Porta de entrada (IPC_XM210_X2-WR-T_S38)</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">Usuário NVR/PC: <strong>nnhr</strong> • Modo: Nuvem / Local</div>
+        <div class="serial-code" id="qrDecodedValue">PID: A9A056383235C00S | Serial: fc57f6ca9365****1up3 (Aguardando leitura completa do QR...)</div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn-ok" onclick="openIcseeApp()">▶️ Abrir Vídeo no App iCSee</button>
+          <button class="btn-primary" onclick="document.getElementById('filePicker').click()">📥 Salvar Vídeos no Pendrive</button>
+        </div>
       </div>
     </section>
 
-    <!-- Gerenciador de Arquivos do Pendrive -->
+    <!-- Cofre e Exportação USB -->
     <section class="card">
       <div class="card-title">
-        <span>🗂️ Arquivos Armazenados na Unidade</span>
-        <input type="text" id="searchInput" placeholder="Buscar data/nome..." oninput="renderFiles()" style="width:150px; padding:6px 10px; font-size:0.76rem;" />
+        <span>🔌 Sincronizar & Exportar para Pendrive Físico</span>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <input type="file" id="filePicker" multiple accept="image/*,video/*" style="display:none;" onchange="importFiles(event)" />
+        <button class="btn-primary" onclick="document.getElementById('filePicker').click()">📥 Importar Vídeos/Fotos</button>
+        <button class="btn-dark" onclick="exportAllToPhysicalUsb()">💾 Gravar em Pendrive OTG</button>
+        <button class="btn-danger" onclick="clearVault()">🗑️ Limpar Cofre</button>
+      </div>
+    </section>
+
+    <!-- Lista de Arquivos -->
+    <section class="card">
+      <div class="card-title">
+        <span>🗂️ Arquivos no Pendrive Virtual</span>
+        <input type="text" id="searchInput" placeholder="Buscar..." oninput="renderFiles()" style="width:130px; padding:6px 10px; font-size:0.76rem;" />
       </div>
       <div class="file-list" id="fileList"></div>
     </section>
@@ -264,13 +225,13 @@
   </main>
 
   <footer>
-    Desenvolvido por <strong>Carla Miter Tech</strong> • Armazenamento Local IndexedDB Offline
+    <strong>Carla Miter Tech</strong> • Sistema PWA Offline para Câmeras iCSee
   </footer>
 
   <script>
-    // ====== CONFIGURAÇÃO PWA (MANIFEST + SERVICE WORKER DINÂMICOS) ======
+    // ====== PWA MANIFEST & SW ======
     const manifestData = {
-      name: "CSee Pendrive Virtual 2TB",
+      name: "CSee Drive 2TB QR",
       short_name: "CSee 2TB",
       start_url: ".",
       display: "standalone",
@@ -282,34 +243,115 @@
         type: "image/svg+xml"
       }]
     };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
+    const mLink = document.createElement('link');
+    mLink.rel = 'manifest';
+    mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifestData)], { type: 'application/json' }));
+    document.head.appendChild(mLink);
 
     if ('serviceWorker' in navigator) {
-      const swCode = `
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-        self.addEventListener('fetch', e => {});
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swBlob = new Blob([`self.addEventListener('fetch', ()=>{});`], { type: 'application/javascript' });
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
     }
 
-    // ====== BANCO DE DADOS OFFLINE (INDEXEDDB) ======
-    let db;
-    const DB_NAME = 'CSeeVaultTB_DB';
-    const STORE_NAME = 'media_files';
+    // ====== LEITURA DE QR CODE POR IMAGEM (PRINT DO ICSEE) ======
+    function decodeQrFromImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById('qrCanvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0, img.width, img.height);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+          if (typeof jsQR !== 'undefined') {
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            if (code && code.data) {
+              saveQrBinding(code.data);
+              alert('✅ QR Code lido com sucesso!\nCâmera vinculada ao seu PWA.');
+            } else {
+              alert('Não foi possível detectar o QR Code nessa imagem. Recorte apenas o quadrado do QR Code e tente novamente.');
+            }
+          } else {
+            alert('Conecte-se à internet na primeira abertura para carregar o leitor de QR Code.');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ====== LEITURA DE QR CODE AO VIVO PELA CÂMERA ======
+    let qrStream = null;
+    let scanTimer = null;
+
+    async function startQrScanner() {
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qrVideo');
+        video.srcObject = qrStream;
+        await video.play();
+        document.getElementById('qrVideoBox').style.display = 'block';
+        document.getElementById('stopScanBtn').style.display = 'inline-flex';
+
+        const canvas = document.getElementById('qrCanvas');
+        const ctx = canvas.getContext('2d');
+
+        scanTimer = setInterval(() => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR !== 'undefined') {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height);
+            if (code && code.data) {
+              saveQrBinding(code.data);
+              stopQrScanner();
+              alert('✅ QR Code da câmera vinculado com sucesso!');
+            }
+          }
+        }, 400);
+      } catch (err) {
+        alert('Não foi possível abrir a câmera. Use o botão "Ler QR Code da Foto/Print".');
+      }
+    }
+
+    function stopQrScanner() {
+      clearInterval(scanTimer);
+      if (qrStream) qrStream.getTracks().forEach(t => t.stop());
+      document.getElementById('qrVideoBox').style.display = 'none';
+      document.getElementById('stopScanBtn').style.display = 'none';
+    }
+
+    function saveQrBinding(qrText) {
+      localStorage.setItem('csee_qr_serial', qrText);
+      document.getElementById('camStatusPill').textContent = '● VINCULADA VIA QR CODE';
+      document.getElementById('qrDecodedValue').textContent = 'Código QR Vinculado: ' + qrText;
+    }
+
+    // Carrega QR salvo anteriormente, se houver
+    const savedQr = localStorage.getItem('csee_qr_serial');
+    if (savedQr) saveQrBinding(savedQr);
+
+    // ====== ABRIR APP ICSEE DIRETO DO ANDROID ======
+    function openIcseeApp() {
+      // Intent para abrir o pacote com.xm.csee no Android
+      window.location.href = 'intent://#Intent;package=com.xm.csee;end';
+    }
+
+    // ====== INDEXEDDB OFFLINE ======
+    let db;
     function initDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open('CSeeVaultTB_DB', 1);
         req.onupgradeneeded = e => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+          if (!e.target.result.objectStoreNames.contains('media_files')) {
+            e.target.result.createObjectStore('media_files', { keyPath: 'id', autoIncrement: true });
           }
         };
         req.onsuccess = e => { db = e.target.result; resolve(db); };
@@ -317,160 +359,55 @@
       });
     }
 
-    async function saveRecord(fileObj) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).add(fileObj);
-        tx.oncomplete = () => resolve();
-        tx.onerror = e => reject(e);
-      });
-    }
-
-    async function getAllRecords() {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = e => reject(e);
-      });
-    }
-
-    async function deleteRecord(id) {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-        tx.oncomplete = () => { renderFiles(); resolve(); };
-      });
-    }
-
-    // ====== IMPORTAR ARQUIVOS DO ICSEE / GALERIA ======
     async function importFiles(event) {
       const files = Array.from(event.target.files);
       for (const file of files) {
-        await saveRecord({
-          name: file.name,
-          type: file.type || 'application/octet-stream',
-          size: file.size,
-          date: new Date().toLocaleString('pt-BR'),
-          blob: file
+        await new Promise((resolve) => {
+          const tx = db.transaction('media_files', 'readwrite');
+          tx.objectStore('media_files').add({
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            size: file.size,
+            date: new Date().toLocaleString('pt-BR'),
+            blob: file
+          });
+          tx.oncomplete = resolve;
         });
       }
       event.target.value = '';
       renderFiles();
     }
 
-    // ====== CAPTURA SNAPSHOT VIA IP LOCAL DA CÂMERA XMEYE / ICSEE ======
-    async function captureHttpSnapshot() {
-      const ip = document.getElementById('camIp').value.trim();
-      const user = document.getElementById('camUser').value.trim() || 'admin';
-      const pass = document.getElementById('camPass').value.trim();
-
-      if (!ip) {
-        alert('Digite o IP local da câmera (ex: 192.168.1.108) encontrado nas configurações de rede do app iCSee.');
-        return;
-      }
-
-      // Endpoint padrão CGI das câmeras XMeye / iCSee
-      const snapUrl = `http://${ip}/webcapture.jpg?command=snap&channel=1&user=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&t=${Date.now()}`;
-      const img = document.getElementById('liveSnapshot');
-      const placeholder = document.getElementById('camPlaceholder');
-
-      img.crossOrigin = 'anonymous';
-      img.onload = async () => {
-        placeholder.style.display = 'none';
-        img.style.display = 'block';
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || 1280;
-          canvas.height = img.naturalHeight || 720;
-          canvas.getContext('2d').drawImage(img, 0, 0);
-          canvas.toBlob(async (blob) => {
-            if (blob) {
-              await saveRecord({
-                name: `CSee_Snap_${Date.now()}.jpg`,
-                type: 'image/jpeg',
-                size: blob.size,
-                date: new Date().toLocaleString('pt-BR'),
-                blob
-              });
-              renderFiles();
-            }
-          }, 'image/jpeg', 0.92);
-        } catch (err) {
-          alert('Imagem exibida na tela! Como a câmera bloqueia leitura direta por CORS, tire um print ou importe pela galeria.');
-        }
-      };
-      img.onerror = () => {
-        alert('Não foi possível acessar o IP diretamente pelo navegador (a câmera pode exigir o app iCSee ou protocolo RTSP). Use o botão "Gravar Vídeo ao Vivo" ou "Importar Vídeos/Fotos do iCSee".');
-      };
-      img.src = snapUrl;
+    async function getAllRecords() {
+      return new Promise((resolve) => {
+        const tx = db.transaction('media_files', 'readonly');
+        const req = tx.objectStore('media_files').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+      });
     }
 
-    // ====== GRAVADOR DE TELA / STREAM AO VIVO ======
-    let mediaRecorder;
-    let recordedChunks = [];
-    let activeStream;
-
-    async function startScreenOrCamRec() {
-      try {
-        activeStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        const videoEl = document.getElementById('liveVideo');
-        videoEl.srcObject = activeStream;
-        videoEl.style.display = 'block';
-        document.getElementById('camPlaceholder').style.display = 'none';
-        document.getElementById('recIndicator').style.display = 'inline-block';
-        document.getElementById('stopRecBtn').style.display = 'inline-flex';
-
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(activeStream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-          const blob = new Blob(recordedChunks, { type: 'video/webm' });
-          await saveRecord({
-            name: `CSee_Gravacao_${Date.now()}.webm`,
-            type: 'video/webm',
-            size: blob.size,
-            date: new Date().toLocaleString('pt-BR'),
-            blob
-          });
-          renderFiles();
-        };
-        mediaRecorder.start();
-      } catch (err) {
-        alert('Gravação de tela não suportada neste navegador móvel. Abra o app iCSee para gravar e depois toque em "Importar Vídeos/Fotos do iCSee".');
-      }
+    async function deleteRecord(id) {
+      const tx = db.transaction('media_files', 'readwrite');
+      tx.objectStore('media_files').delete(id);
+      tx.oncomplete = renderFiles;
     }
 
-    function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-      if (activeStream) activeStream.getTracks().forEach(t => t.stop());
-      document.getElementById('recIndicator').style.display = 'none';
-      document.getElementById('stopRecBtn').style.display = 'none';
-    }
-
-    // ====== EXPORTAR PARA PENDRIVE FÍSICO (FILE SYSTEM ACCESS API) ======
     async function exportAllToPhysicalUsb() {
       const items = await getAllRecords();
-      if (!items.length) return alert('Nenhum arquivo salvo na unidade ainda.');
-
+      if (!items.length) return alert('Nenhum vídeo ou foto salvo no cofre ainda.');
       if ('showDirectoryPicker' in window) {
         try {
-          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
           for (const item of items) {
-            const fileHandle = await dirHandle.getFileHandle(item.name, { create: true });
-            const writable = await fileHandle.createWritable();
-            await writable.write(item.blob);
-            await writable.close();
+            const fh = await dir.getFileHandle(item.name, { create: true });
+            const w = await fh.createWritable();
+            await w.write(item.blob);
+            await w.close();
           }
-          alert(`${items.length} arquivo(s) gravado(s) com sucesso no pendrive/pasta selecionada!`);
-          return;
-        } catch (e) {
-          if (e.name === 'AbortError') return;
-        }
+          return alert('Arquivos gravados no pendrive físico com sucesso!');
+        } catch (e) { if (e.name === 'AbortError') return; }
       }
-
-      // Fallback para celulares Android: baixa os arquivos para a pasta Downloads / OTG
-      items.forEach(item => downloadSingle(item));
+      items.forEach(downloadSingle);
     }
 
     function downloadSingle(item) {
@@ -483,13 +420,12 @@
     }
 
     async function clearVault() {
-      if (!confirm('Deseja apagar todos os arquivos armazenados neste PWA?')) return;
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).clear();
-      tx.oncomplete = () => renderFiles();
+      if (!confirm('Apagar todos os arquivos deste cofre?')) return;
+      const tx = db.transaction('media_files', 'readwrite');
+      tx.objectStore('media_files').clear();
+      tx.oncomplete = renderFiles;
     }
 
-    // ====== RENDERIZAÇÃO E CÁLCULO DE TERABYTES ======
     function formatSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(2) + ' KB';
@@ -506,8 +442,7 @@
       let totalBytes = 0, videos = 0, photos = 0;
       all.forEach(f => {
         totalBytes += f.size || 0;
-        if ((f.type || '').startsWith('video')) videos++;
-        else photos++;
+        if ((f.type || '').startsWith('video')) videos++; else photos++;
       });
 
       const pct = Math.min(100, Math.max(0.5, (totalBytes / capBytes) * 100));
@@ -520,13 +455,10 @@
       document.getElementById('totalVideos').textContent = videos;
       document.getElementById('totalPhotos').textContent = photos;
 
-      const filtered = all.filter(f =>
-        f.name.toLowerCase().includes(query) || (f.date || '').toLowerCase().includes(query)
-      ).reverse();
-
+      const filtered = all.filter(f => f.name.toLowerCase().includes(query)).reverse();
       const listEl = document.getElementById('fileList');
       if (!filtered.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:18px;">Nenhum vídeo ou foto na unidade ainda.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:16px;">Nenhum arquivo salvo ainda.</div>`;
         return;
       }
 
@@ -541,8 +473,8 @@
             <div class="file-meta">${formatSize(item.size)} • ${item.date}</div>
           </div>
           <div class="file-actions">
-            <button class="btn-dark btn-sm" title="Baixar">⬇️</button>
-            <button class="btn-danger btn-sm" title="Excluir">🗑️</button>
+            <button class="btn-dark btn-sm">⬇️</button>
+            <button class="btn-danger btn-sm">🗑️</button>
           </div>
         `;
         row.querySelector('.btn-dark').onclick = () => downloadSingle(item);
@@ -552,13 +484,8 @@
     }
 
     document.getElementById('driveCapacity').addEventListener('change', renderFiles);
-
-    // Salva/carrega IP no localStorage
-    const ipInput = document.getElementById('camIp');
-    ipInput.value = localStorage.getItem('csee_cam_ip') || '';
-    ipInput.addEventListener('input', () => localStorage.setItem('csee_cam_ip', ipInput.value));
-
     initDB().then(renderFiles);
   </script>
 </body>
 </html>
+
